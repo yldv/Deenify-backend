@@ -19,6 +19,8 @@
     .option:hover, .option:focus-visible { border-color: #35a45d; background: #f8fcf9; transform: translateY(-1px); outline: none; }
     .icon { width: 46px; height: 46px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 13px; background: #eaf7ee; color: #159947; }
     .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .click-icon { background: #0065ff; color: #fff; }
+    .click-icon svg { width: 30px; height: 30px; stroke: none; fill: currentColor; }
     .copy { flex: 1; }
     .copy strong { display: block; margin-bottom: 3px; font-size: 16px; }
     .copy span { display: block; color: #758078; font-size: 13px; line-height: 1.4; }
@@ -35,7 +37,7 @@
     <div class="price">{{ amount_display }} UZS</div>
     <nav class="options" aria-label="To'lov usullari">
       <a class="option" href="{{ click_url }}">
-        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><path d="M3 11h18M7 15h3"/></svg></span>
+        <span class="icon click-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3.5 27.5 16 16 28.5 4.5 16 16 3.5Zm0 6.2L10.2 16l5.8 6.3 5.8-6.3L16 9.7Z"/><path d="M16 13.1 13.3 16l2.7 2.9 2.7-2.9-2.7-2.9Z" fill="#0065ff"/></svg></span>
         <span class="copy"><strong>Click ilovasi orqali</strong><span>Click hisobingiz bilan xavfsiz to'lov qiling</span></span>
         <span class="arrow" aria-hidden="true">›</span>
       </a>
