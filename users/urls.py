@@ -16,6 +16,7 @@ from .views import (
     ClickCallbackView,
     ClickCompleteCallbackView,
     ClickOrderCheckoutView,
+    ClickHostedCheckoutView,
     ClickOrderCreateView,
     ClickPaymentStartView,
     ClickPrepareCallbackView,
@@ -91,6 +92,11 @@ urlpatterns = [
         "api/v1/payments/click/checkout/<str:order_id>/",
         ClickOrderCheckoutView.as_view(),
         name="click-order-checkout",
+    ),
+    path(
+        "api/v1/payments/click/checkout/<str:order_id>/hosted/",
+        ClickHostedCheckoutView.as_view(),
+        name="click-order-hosted-checkout",
     ),
     path(
         "api/v1/payments/click/callback/",

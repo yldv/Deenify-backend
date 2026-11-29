@@ -261,7 +261,13 @@ def _bot_url() -> str:
 def _render_checkout(request, order, *, status_code=200):
     from .recurring import available
     if available() and order.plan.get_duration_delta():
-        return redirect(reverse("click-card-checkout", kwargs={"order_id": order.order_id}))
+        return render(request, "payments/payment_method.html", {
+            "order": order,
+            "click_url": reverse("click-order-hosted-checkout", kwargs={"order_id": order.order_id}),
+            "card_url": reverse("click-card-checkout", kwargs={"order_id": order.order_id}),
+            "bot_url": _bot_url(),
+            "amount_display": f"{order.amount:,.2f}".replace(",", " "),
+        }, status=status_code)
     return render(
         request,
         CHECKOUT_TEMPLATE,
@@ -376,6 +382,21 @@ class ClickOrderCheckoutView(APIView):
             return _render_checkout(request, order)
         except ValueError as exc:
             return _render_checkout_error(request, str(exc), status_code=503)
+
+
+class ClickHostedCheckoutView(APIView):
+    """Continue from the payment method selector to Click's hosted checkout."""
+
+    authentication_classes = ()
+    permission_classes = ()
+
+    def get(self, request, order_id):
+        order = ClickOrder.objects.select_related("plan").filter(order_id=order_id).first()
+        if not order:
+            return HttpResponseNotFound("Payment link not found.")
+        if order.status == ClickOrder.Status.PAID:
+            return render(request, RETURN_TEMPLATE, {"payment_status": "paid", "bot_url": _bot_url()})
+        return render(request, CHECKOUT_TEMPLATE, click_checkout_context(order))
 
 
 class ClickCallbackView(APIView):
