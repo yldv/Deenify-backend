@@ -2,6 +2,8 @@ from django import forms
 from django.contrib import admin
 from django.utils import timezone
 
+from bot.texts import all_button_texts
+
 from .models import (
     ActiveTelegramUser,
     ClickOrder,
@@ -14,6 +16,15 @@ from .models import (
     TelegramUser,
     UserPremiumSubscription,
 )
+
+_HOME_BUTTON_KEYS = (
+    "take_test",
+    "restart_from_start",
+    "buy_premium_button",
+    "settings_invite_friends",
+    "settings",
+)
+_HOME_BUTTON_TEXTS = set().union(*(all_button_texts(key) for key in _HOME_BUTTON_KEYS))
 
 
 class RenewalAuditAdmin(admin.ModelAdmin):
@@ -98,7 +109,7 @@ class TelegramUserAdminBase(admin.ModelAdmin):
         "has_active_premium",
         "premium_starts_at",
         "premium_expires_at",
-        "last_seen_at",
+        "last_activity_display",
         "created_at",
     )
     list_filter = ("language", "bot_is_active", "is_blocked", "created_at")
@@ -123,6 +134,12 @@ class TelegramUserAdminBase(admin.ModelAdmin):
     @admin.display(boolean=True, description="Premium faol")
     def has_active_premium(self, obj):
         return obj.has_active_premium()
+
+    @admin.display(description="Oxirgi faollik", ordering="last_seen_at")
+    def last_activity_display(self, obj):
+        if not obj.last_seen_at:
+            return "—"
+        return timezone.localtime(obj.last_seen_at).strftime("%d.%m.%Y %H:%M:%S")
 
     @admin.display(description="Premium boshlandi")
     def premium_starts_at(self, obj):
@@ -238,6 +255,8 @@ class FeedbackAdmin(admin.ModelAdmin):
 
     @admin.display(description="Matn")
     def short_text(self, obj):
+        if obj.text in _HOME_BUTTON_TEXTS:
+            return "Bot tugmasi bosilgan"
         return (obj.text[:60] + "…") if len(obj.text or "") > 60 else (obj.text or "")
 
 

@@ -15,12 +15,20 @@ from bot.keyboards import (
     feedback_reasons_keyboard,
 )
 from bot.states import FeedbackState
-from bot.texts import get_text
+from bot.texts import all_button_texts, get_text
 
 router = Router()
 logger = logging.getLogger(__name__)
 
 _VALID_CONTEXTS = {"declined", "canceled"}
+_HOME_BUTTON_KEYS = (
+    "take_test",
+    "restart_from_start",
+    "buy_premium_button",
+    "settings_invite_friends",
+    "settings",
+)
+_HOME_BUTTON_TEXTS = set().union(*(all_button_texts(key) for key in _HOME_BUTTON_KEYS))
 
 
 async def start_feedback_survey(
@@ -142,7 +150,11 @@ async def feedback_skip(callback: CallbackQuery, state: FSMContext):
         await callback.message.answer(get_text(language, "feedback_thanks"))
 
 
-@router.message(FeedbackState.waiting_for_text)
+@router.message(
+    FeedbackState.waiting_for_text,
+    ~F.text.in_(_HOME_BUTTON_TEXTS),
+    ~F.text.startswith("/"),
+)
 async def feedback_text(
     message: Message,
     state: FSMContext,

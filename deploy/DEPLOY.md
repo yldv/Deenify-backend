@@ -355,6 +355,74 @@ sudo ufw allow 443/tcp
 sudo ufw enable
 ```
 
+Админка остаётся доступной по `https://api.frienfinity.uz/admin/` через Nginx на
+443 порту. Приложение в этом репозитории слушает только `127.0.0.1:8001`; порт
+8080 в конфигурации проекта не используется. На сервере сначала выясните, какой
+процесс его открыл:
+
+```bash
+sudo ss -ltnp | grep ':8080' || true
+sudo ufw status numbered
+```
+
+Если служба на 8080 не нужна снаружи, закройте входящий доступ:
+
+```bash
+sudo ufw deny 8080/tcp
+```
+
+Если она нужна, ограничьте доступ конкретными доверенными IP-адресами вместо
+открытия порта всему интернету.
+
+### SSH только по ключу и Fail2ban
+
+Сначала установите и проверьте вход по SSH-ключу во **второй** SSH-сеансе.
+Текущую сессию оставьте открытой. После успешной проверки входа по ключу:
+
+```bash
+sudo tee /etc/ssh/sshd_config.d/99-deenify-hardening.conf >/dev/null <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+EOF
+sudo sshd -t
+sudo systemctl reload ssh
+```
+
+Проверьте вход по ключу из нового терминала; текущую сессию закройте только
+после проверки. Затем настройте Fail2ban:
+
+```bash
+sudo apt install -y fail2ban
+sudo tee /etc/fail2ban/jail.d/sshd.local >/dev/null <<'EOF'
+[sshd]
+enabled = true
+backend = systemd
+maxretry = 5
+findtime = 10m
+bantime = 1h
+EOF
+sudo systemctl enable --now fail2ban
+sudo systemctl restart fail2ban
+sudo fail2ban-client status sshd
+```
+
+### Админка: 5 неудачных попыток входа
+
+В проект добавлен `django-axes`: защита действует только на Django admin, после
+5 ошибок блокирует IP на 1 час, успешный вход сбрасывает счётчик. Админка остаётся
+доступной обычно по HTTPS. После обновления проекта установите зависимость и
+примените миграции:
+
+```bash
+cd /var/www/deenify
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py check
+sudo systemctl restart deenify-web
+```
+
 ---
 
 ## 12. Проверка

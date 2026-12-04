@@ -3,6 +3,7 @@ django-jazzmin>=3.0,<4
 djangorestframework>=3.15,<4
 drf-spectacular>=0.28,<0.29
 django-modeltranslation>=0.19,<0.20
+django-axes[ipware]>=9.1,<10
 python-dotenv>=1.0,<2
 cryptography>=46,<47
 aiogram>=3.13,<4

@@ -45,6 +45,7 @@ ALLOWED_HOSTS = list(
 INSTALLED_APPS = [
     'jazzmin',
     'modeltranslation',
+    'axes',
     'rest_framework',
     'drf_spectacular',
     'django.contrib.admin',
@@ -66,7 +67,23 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
+
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# Protect the Django admin login only. Five failed attempts from an IP lock
+# that IP out for one hour; successful login clears the failure counter.
+AXES_ONLY_ADMIN_SITE = True
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 1
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_PARAMETERS = ['ip_address']
+# Nginx overwrites X-Real-IP with its directly observed client address.
+AXES_IPWARE_META_PRECEDENCE_ORDER = ['HTTP_X_REAL_IP', 'REMOTE_ADDR']
 
 ROOT_URLCONF = 'config.urls'
 

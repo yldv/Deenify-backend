@@ -68,6 +68,7 @@ class BotUserDetailView(BotProtectedAPIView):
         user = get_telegram_user(telegram_id)
         if not user:
             return user_not_found_response()
+        user.mark_seen()
         with translation.override(user.get_content_language()):
             data = TelegramUserSerializer(user).data
         return Response(data, status=status.HTTP_200_OK)
