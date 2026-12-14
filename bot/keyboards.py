@@ -24,12 +24,14 @@ def language_keyboard():
     )
 
 
-def phone_keyboard(language: str):
+def phone_keyboard(language: str, *, allow_skip: bool = True):
+    keyboard = [
+        [KeyboardButton(text=get_text(language, "share_phone"), request_contact=True)],
+    ]
+    if allow_skip:
+        keyboard.append([KeyboardButton(text=get_text(language, "skip_phone"))])
     return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=get_text(language, "share_phone"), request_contact=True)],
-            [KeyboardButton(text=get_text(language, "skip_phone"))],
-        ],
+        keyboard=keyboard,
         resize_keyboard=True,
         one_time_keyboard=True,
     )

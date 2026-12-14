@@ -22,9 +22,10 @@ async def phone_received(message: Message, state: FSMContext, api_client):
 
     contact = message.contact
     if not contact or contact.user_id != message.from_user.id:
+        allow_skip = not data.get("awaiting_phone_for_quiz")
         await message.answer(
             get_text(language, "phone_invalid"),
-            reply_markup=phone_keyboard(language),
+            reply_markup=phone_keyboard(language, allow_skip=allow_skip),
         )
         return
 
@@ -46,20 +47,29 @@ async def phone_received(message: Message, state: FSMContext, api_client):
             exc.status,
             exc.response_text,
         )
-        await message.answer(get_text(language, "error"), reply_markup=phone_keyboard(language))
+        allow_skip = not data.get("awaiting_phone_for_quiz")
+        await message.answer(
+            get_text(language, "error"),
+            reply_markup=phone_keyboard(language, allow_skip=allow_skip),
+        )
         return
 
-    awaiting_quiz = bool(data.get("awaiting_phone_for_quiz"))
+    quiz_action = (
+        "resume" if data.get("awaiting_phone_for_quiz")
+        else "start" if data.get("start_quiz_after_phone")
+        else ""
+    )
     await state.clear()
     await state.update_data(language=language)
     await message.answer(get_text(language, "registration_success"))
-    if awaiting_quiz:
+    if quiz_action:
         await QuizMessenger(api_client).load_next(
             bot=message.bot,
             chat_id=message.chat.id,
             state=state,
             telegram_id=message.from_user.id,
             language=language,
+            restart_if_complete=(quiz_action == "start"),
         )
     else:
         await show_home_menu(message, language)
@@ -81,5 +91,17 @@ async def skip_phone(message: Message, state: FSMContext, api_client):
     except ApiClientError:
         await message.answer(get_text(language, "error"))
         return
+    start_quiz = bool(data.get("start_quiz_after_phone"))
     await state.clear()
-    await show_home_menu(message, language)
+    await state.update_data(language=language)
+    if start_quiz:
+        await QuizMessenger(api_client).load_next(
+            bot=message.bot,
+            chat_id=message.chat.id,
+            state=state,
+            telegram_id=message.from_user.id,
+            language=language,
+            restart_if_complete=True,
+        )
+    else:
+        await show_home_menu(message, language)

@@ -29,7 +29,7 @@ TEXTS = {
     "uz": {
         "choose_language": "🌐 Tilni tanlang",
         "choose_language_button_hint": "🌐 Quyidagi tugmalardan tilni tanlang",
-        "phone_prompt": "📱 Telefon raqamingizni yuboring yoki keyinroq qoldiring (ixtiyoriy)",
+        "phone_prompt": "📱 Telefon raqamingizni yuboring yoki «Keyinroq»ni bosing. Test boshlanadi.",
         "phone_after_three": "📱 Natijalaringizni saqlab qolish va qolgan {remaining} ta bepul savolni olish uchun raqamingizni yuboring 👇",
         "skip_phone": "⏭ Keyinroq",
         "phone_invalid": "📱 Iltimos, telefon raqamingizni pastdagi tugma orqali yuboring.",
@@ -203,7 +203,7 @@ TEXTS = {
     "uz_cy": {
         "choose_language": "🌐 Тилни танланг",
         "choose_language_button_hint": "🌐 Қуйидаги тугмалардан тилни танланг",
-        "phone_prompt": "📱 Телефон рақамингизни юборинг ёки кейинроқ қолдиринг (ихтиёрий)",
+        "phone_prompt": "📱 Телефон рақамингизни юборинг ёки «Кейинроқ»ни босинг. Тест бошланади.",
         "phone_after_three": "📱 Натижаларни сақлаш ва қолган {remaining} та бепул саволни олиш учун рақамингизни юборинг 👇",
         "skip_phone": "⏭ Кейинроқ",
         "phone_invalid": "📱 Илтимос, телефон рақамингизни пастдаги тугма орқали юборинг.",
@@ -376,7 +376,7 @@ TEXTS = {
     "ru": {
         "choose_language": "🌐 Tilni tanlang / Выберите язык",
         "choose_language_button_hint": "🌐 Tilni tugma orqali tanlang / Выберите язык кнопкой",
-        "phone_prompt": "📱 Отправьте номер телефона или пропустите этот шаг (необязательно)",
+        "phone_prompt": "📱 Отправьте номер телефона или нажмите «Позже». Тест начнётся.",
         "phone_after_three": "📱 Отправьте номер, чтобы сохранить результат и получить ещё {remaining} бесплатных вопросов 👇",
         "skip_phone": "⏭ Позже",
         "phone_invalid": "📱 Пожалуйста, отправьте номер телефона кнопкой ниже.",

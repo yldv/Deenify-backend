@@ -93,7 +93,7 @@ class QuizMessenger:
             await bot.send_message(
                 chat_id,
                 get_text(language, "phone_after_three", remaining=remaining),
-                reply_markup=phone_keyboard(language),
+                reply_markup=phone_keyboard(language, allow_skip=False),
             )
             return False
         if isinstance(exc, PaymentRequiredError):
