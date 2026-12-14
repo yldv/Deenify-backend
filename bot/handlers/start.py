@@ -10,8 +10,8 @@ from bot.context import preserve_language
 from bot.handlers.common import require_registered_user, resolve_is_premium, show_home_menu, user_full_name
 from bot.handlers.settings import show_settings_menu
 from bot.services.quiz import QuizMessenger
-from bot.keyboards import home_keyboard, language_keyboard, phone_keyboard
-from bot.states import ChoosingLanguage, RegistrationState
+from bot.keyboards import home_keyboard, language_keyboard
+from bot.states import ChoosingLanguage
 from bot.texts import (
     LANGUAGE_BUTTON_TEXTS,
     LANGUAGE_BUTTON_TO_CODE_UI,
@@ -152,14 +152,14 @@ async def language_selected(message: Message, state: FSMContext, api_client):
                 source=data.get("source", ""),
             )
             await state.clear()
-            await state.set_state(RegistrationState.waiting_for_phone)
-            await state.update_data(
+            await state.update_data(language=language)
+            await QuizMessenger(api_client).load_next(
+                bot=message.bot,
+                chat_id=message.chat.id,
+                state=state,
+                telegram_id=telegram_id,
                 language=language,
-                start_quiz_after_phone=True,
-            )
-            await message.answer(
-                get_text(language, "phone_prompt"),
-                reply_markup=phone_keyboard(language),
+                restart_if_complete=True,
             )
     except ApiClientError as exc:
         logger.exception(
