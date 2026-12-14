@@ -139,6 +139,7 @@ class UserAnsweredTest(TimeStampedModel):
         verbose_name=_("test"),
     )
     round = models.PositiveIntegerField(_("round"), default=1, db_index=True)
+    is_correct = models.BooleanField(_("answered correctly"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("user answered test")

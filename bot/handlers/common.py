@@ -51,7 +51,7 @@ async def require_registered_user(
     *,
     telegram_id: int | None = None,
 ) -> tuple[dict, str] | None:
-    """Return (backend_user, language) or prompt for phone and return None."""
+    """Return (backend_user, language); phone entry is handled at quiz milestones."""
     telegram_id = telegram_id or message.from_user.id
     try:
         user = await api_client.get_user(telegram_id=telegram_id)
@@ -65,8 +65,5 @@ async def require_registered_user(
         return None
 
     language = normalize_language(user.get("language") or await get_language(state))
-    if user.get("is_registered"):
-        return user, language
-
-    await prompt_phone_registration(message, state, language=language)
-    return None
+    # Phone collection is optional; an existing Telegram profile can use the bot.
+    return user, language

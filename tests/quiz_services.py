@@ -1,9 +1,10 @@
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Count, F, Prefetch, Q, Window
+from django.db.models.functions import RowNumber
 
-from .exceptions import PaymentRequired, QuizCompleted
+from .exceptions import PaymentRequired, PhoneRequired, QuizCompleted
 from .models import Answer, Test, TestCategory, UserAnsweredTest
 from .services.quiz_content import is_test_poll_ready
 
@@ -102,6 +103,9 @@ def get_next_question(user):
     if progress["is_round_complete"]:
         raise QuizCompleted()
 
+    if not user.phone_number and user.free_tests_taken >= 3:
+        raise PhoneRequired("Share your phone number to continue after 3 questions.")
+
     if progress["needs_subscription"] or _free_tier_exhausted(user):
         raise PaymentRequired("Subscription is required to continue.")
 
@@ -128,8 +132,11 @@ def get_next_question(user):
 
 @transaction.atomic
 def submit_quiz_answer(*, user, test_id, answer_id):
+    user = type(user).objects.select_for_update().get(pk=user.pk)
     if user.is_blocked:
         raise PermissionDenied("User is blocked.")
+    if not user.phone_number and user.free_tests_taken >= 3:
+        raise PhoneRequired("Share your phone number to continue after 3 questions.")
 
     answered_ids = get_answered_test_ids(user)
     if test_id in answered_ids:
@@ -148,14 +155,60 @@ def submit_quiz_answer(*, user, test_id, answer_id):
         raise ValidationError("Answer does not belong to this test.")
 
     is_correct = answer.is_correct
-    UserAnsweredTest.objects.create(user=user, test=test, round=user.quiz_round)
+    UserAnsweredTest.objects.create(
+        user=user, test=test, round=user.quiz_round, is_correct=answer.is_correct
+    )
     _record_free_question_usage(user)
     progress = get_quiz_progress(user)
 
-    return {
+    result = {
         "is_correct": is_correct,
         "progress": progress,
         "is_round_complete": progress["is_round_complete"],
+    }
+    if (
+        user.quiz_round == 1
+        and not user.has_active_premium()
+        and progress["answered_count"] >= progress["free_limit"]
+    ):
+        result["result_summary"] = get_first_round_result_summary(
+            user, progress["free_limit"]
+        )
+    return result
+
+
+def get_first_round_result_summary(user, question_count):
+    """Return the user's score and percentile among tracked completed first rounds."""
+    answers = UserAnsweredTest.objects.filter(user=user, round=1, is_correct__isnull=False)
+    correct_count = answers.filter(is_correct=True).count()
+    cohort = (
+        UserAnsweredTest.objects.filter(round=1, is_correct__isnull=False)
+        .annotate(
+            sequence=Window(
+                expression=RowNumber(),
+                partition_by=[F("user_id")],
+                order_by=(F("created_at").asc(), F("pk").asc()),
+            )
+        )
+        .filter(sequence__lte=question_count)
+        .values("user_id")
+        .annotate(
+            answered_count=Count("id"),
+            correct_count=Count("id", filter=Q(is_correct=True)),
+        )
+        .filter(answered_count=question_count)
+        .exclude(user_id=user.pk)
+    )
+    comparison_count = cohort.count()
+    better_than_count = cohort.filter(correct_count__lt=correct_count).count()
+    better_than_percent = (
+        round(better_than_count * 100 / comparison_count) if comparison_count else None
+    )
+    return {
+        "correct_count": correct_count,
+        "total_count": question_count,
+        "better_than_percent": better_than_percent,
+        "comparison_count": comparison_count,
     }
 
 

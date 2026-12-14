@@ -4,11 +4,10 @@ import time
 from typing import Any, Awaitable, Callable
 
 from aiogram import BaseMiddleware
-from aiogram.types import CallbackQuery, Message, PollAnswer, TelegramObject
+from aiogram.types import Message, TelegramObject
 
 from bot.api_client import ApiClientError, NotFoundError
-from bot.handlers.common import prompt_phone_registration
-from bot.keyboards import language_keyboard, phone_keyboard
+from bot.keyboards import language_keyboard
 from bot.states import ChoosingLanguage, RegistrationState
 from bot.texts import get_text, normalize_language
 
@@ -60,10 +59,10 @@ class LanguageSyncMiddleware(BaseMiddleware):
 
 
 class RegistrationGuardMiddleware(BaseMiddleware):
-    """Block bot features until the user shares a phone number.
+    """Prompt unknown Telegram users to choose a language.
 
-    Users created during an interrupted registration (language chosen, phone skipped)
-    are prompted again on their next message, poll answer, or button press.
+    Phone numbers do not gate general bot access; quiz progression handles its own
+    phone checkpoint after the third answer.
     """
 
     async def __call__(
@@ -88,7 +87,7 @@ class RegistrationGuardMiddleware(BaseMiddleware):
             return await handler(event, data)
 
         try:
-            backend_user = await api_client.get_user(telegram_id=user.id)
+            await api_client.get_user(telegram_id=user.id)
         except NotFoundError:
             if isinstance(event, Message):
                 await state.set_state(ChoosingLanguage.language)
@@ -100,44 +99,5 @@ class RegistrationGuardMiddleware(BaseMiddleware):
         except ApiClientError:
             return await handler(event, data)
 
-        if backend_user.get("is_registered"):
-            return await handler(event, data)
-
-        language = normalize_language(
-            backend_user.get("language") or (await state.get_data()).get("language", "uz")
-        )
-        await state.set_state(RegistrationState.waiting_for_phone)
-        await state.update_data(language=language)
-
-        sdata = await state.get_data()
-        now = time.time()
-        last_prompt = float(sdata.get("phone_prompt_at") or 0)
-        if now - last_prompt < PHONE_PROMPT_COOLDOWN_SECONDS:
-            return
-
-        await state.update_data(phone_prompt_at=now)
-        bot = data.get("bot")
-
-        if isinstance(event, Message):
-            await prompt_phone_registration(event, state, language=language)
-            return
-
-        if isinstance(event, PollAnswer) and bot:
-            await bot.send_message(
-                user.id,
-                get_text(language, "phone_prompt"),
-                reply_markup=phone_keyboard(language),
-            )
-            return
-
-        if isinstance(event, CallbackQuery) and bot:
-            await event.answer()
-            target = event.message.chat.id if event.message else user.id
-            await bot.send_message(
-                target,
-                get_text(language, "phone_prompt"),
-                reply_markup=phone_keyboard(language),
-            )
-            return
-
-        return
+        # A phone number is optional; do not gate bot access on is_registered.
+        return await handler(event, data)

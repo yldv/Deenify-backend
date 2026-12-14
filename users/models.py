@@ -37,6 +37,10 @@ class TelegramUser(TimeStampedModel):
         default=Language.UZ,
     )
     phone_number = models.CharField(_("phone number"), max_length=50, blank=True)
+    source = models.CharField(
+        _("registration source"), max_length=10, blank=True,
+        help_text=_("Telegram /start source: yt, ig, or tt."),
+    )
     is_blocked = models.BooleanField(_("is blocked"), default=False)
     bot_is_active = models.BooleanField(
         _("bot is active"),
@@ -310,6 +314,13 @@ class ClickOrder(TimeStampedModel):
     )
     paid_at = models.DateTimeField(_("paid at"), null=True, blank=True)
     success_notified = models.BooleanField(_("success notified"), default=False)
+    payment_reminder_eligible = models.BooleanField(
+        _("payment reminder eligible"), default=False,
+        help_text=_("True only for orders created after payment reminders were enabled."),
+    )
+    payment_reminder_sent_at = models.DateTimeField(
+        _("payment reminder sent at"), null=True, blank=True,
+    )
     checkout_url = models.URLField(
         _("checkout url"),
         max_length=500,

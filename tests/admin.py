@@ -221,8 +221,8 @@ class AnswerAdmin(admin.ModelAdmin):
 
 @admin.register(UserAnsweredTest)
 class UserAnsweredTestAdmin(admin.ModelAdmin):
-    list_display = ("user", "test", "round", "created_at")
-    list_filter = ("round", "created_at")
+    list_display = ("user", "test", "round", "is_correct", "created_at")
+    list_filter = ("round", "is_correct", "created_at")
     search_fields = ("user__telegram_id", "test__title")
     autocomplete_fields = ("user", "test")
     readonly_fields = ("created_at", "updated_at")

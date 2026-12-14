@@ -101,6 +101,7 @@ class TelegramUserAdminBase(admin.ModelAdmin):
         "username",
         "full_name",
         "phone_number",
+        "source",
         "language",
         "quiz_round",
         "free_tests_taken",
@@ -112,7 +113,7 @@ class TelegramUserAdminBase(admin.ModelAdmin):
         "last_activity_display",
         "created_at",
     )
-    list_filter = ("language", "bot_is_active", "is_blocked", "created_at")
+    list_filter = ("language", "source", "bot_is_active", "is_blocked", "created_at")
     search_fields = ("telegram_id", "username", "full_name", "first_name", "last_name", "phone_number")
     readonly_fields = ("created_at", "updated_at", "last_seen_at")
     fieldsets = (
@@ -121,6 +122,7 @@ class TelegramUserAdminBase(admin.ModelAdmin):
             {"fields": ("telegram_id", "username", "full_name", "first_name", "last_name", "language")},
         ),
         ("Aloqa", {"fields": ("phone_number",)}),
+        ("Manba", {"fields": ("source",)}),
         (
             "Test va cheklovlar",
             {"fields": ("quiz_round", "free_tests_taken", "bot_is_active", "is_blocked")},
@@ -299,8 +301,17 @@ class ClickOrderAdmin(admin.ModelAdmin):
         "status",
         "click_trans_id",
         "paid_at",
+        "payment_reminder_eligible",
+        "payment_reminder_sent_at",
     )
-    list_filter = ("status", "currency", "created_at", "paid_at")
+    list_filter = (
+        "status",
+        "currency",
+        "payment_reminder_eligible",
+        "payment_reminder_sent_at",
+        "created_at",
+        "paid_at",
+    )
     search_fields = (
         "order_id",
         "merchant_order_id",
@@ -312,6 +323,7 @@ class ClickOrderAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
         "paid_at",
+        "payment_reminder_sent_at",
         "checkout_url",
         "request_payload",
         "response_payload",

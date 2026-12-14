@@ -222,6 +222,26 @@ python manage.py cleanup_expired_offer_messages --dry-run
 
 `.env`: `OFFER_MESSAGE_TTL_SECONDS=3600` (1 час)
 
+### Напоминания о незавершённой оплате
+
+Для новых заказов Click один раз отправляется сообщение через 24 часа после
+создания заказа, если он всё ещё не оплачен и пользователь не заблокировал бота.
+Старые заказы не затрагиваются. После деплоя включите почасовой таймер:
+
+```bash
+sudo cp deploy/systemd/deenify-payment-reminders.service /etc/systemd/system/
+sudo cp deploy/systemd/deenify-payment-reminders.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now deenify-payment-reminders.timer
+sudo systemctl list-timers deenify-payment-reminders.timer
+```
+
+Проверка количества ожидающих напоминаний:
+
+```bash
+python manage.py send_payment_reminders --dry-run
+```
+
 > **Нужно ли дропать всю БД перед prod?** Обычно **нет**. Достаточно удалить неоплаченные заказы командой выше.
 > Полный сброс (`DROP DATABASE` / `flush`) — только если **все** пользователи и подписки тестовые и их можно потерять.
 

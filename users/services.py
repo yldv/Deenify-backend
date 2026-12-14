@@ -46,6 +46,7 @@ def upsert_telegram_user(
     language="uz",
     phone_number="",
     referred_by=None,
+    source="",
 ):
     first_name, last_name = split_full_name(full_name)
     defaults = {
@@ -58,6 +59,9 @@ def upsert_telegram_user(
     }
     if phone_number:
         defaults["phone_number"] = phone_number
+    source = source if source in {"yt", "ig", "tt"} else ""
+    if source:
+        defaults["source"] = source
     defaults["bot_is_active"] = True
 
     user, created = TelegramUser.objects.get_or_create(
@@ -70,6 +74,8 @@ def upsert_telegram_user(
         update_fields = []
         for field, value in defaults.items():
             if field == "phone_number" and not phone_number:
+                continue
+            if field == "source" and (not source or user.source):
                 continue
             if getattr(user, field) != value:
                 setattr(user, field, value)
@@ -328,6 +334,7 @@ def create_click_order(*, user, plan) -> ClickOrder:
         amount=plan.price,
         currency=plan.currency,
         status=ClickOrder.Status.CREATED,
+        payment_reminder_eligible=True,
     )
     try:
         service = ClickPaymentService()

@@ -77,6 +77,24 @@ def send_telegram_message(*, chat_id, text, parse_mode="HTML", reply_markup=None
     return bool(result and result.get("ok"))
 
 
+def send_click_payment_reminder(order) -> bool:
+    """Send a one-time reminder with the original order's checkout link."""
+    language = order.user.language
+    copy = {
+        "uz": ("To'lovingiz yakunlanmadi. Premiumni davom ettirish uchun 👇", "💳 To'lash"),
+        "uz_cy": ("Тўловингиз якунланмади. Premiumни давом эттириш учун 👇", "💳 Тўлаш"),
+        "ru": ("Вы не завершили оплату. Продолжите оформление Premium 👇", "💳 Оплатить"),
+    }
+    text, button = copy.get(language, copy["uz"])
+    return send_telegram_message(
+        chat_id=order.user.telegram_id,
+        text=text,
+        reply_markup={
+            "inline_keyboard": [[{"text": button, "url": order.checkout_url}]],
+        },
+    )
+
+
 def clear_offer_telegram_messages(user, *, save: bool = True) -> bool:
     """Delete stored subscription catalog (and prompt) messages from the user's chat."""
     if not user.offer_chat_id or not (

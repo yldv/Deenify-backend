@@ -28,6 +28,7 @@ def phone_keyboard(language: str):
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text=get_text(language, "share_phone"), request_contact=True)],
+            [KeyboardButton(text=get_text(language, "skip_phone"))],
         ],
         resize_keyboard=True,
         one_time_keyboard=True,

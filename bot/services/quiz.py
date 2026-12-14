@@ -4,11 +4,18 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.fsm.context import FSMContext
 import logging
 
-from bot.api_client import ApiClientError, BlockedUserError, NotFoundError, PaymentRequiredError
+from bot.api_client import (
+    ApiClientError,
+    BlockedUserError,
+    NotFoundError,
+    PaymentRequiredError,
+    PhoneRequiredError,
+)
 from bot.keyboards import home_keyboard  # used by quiz_reply_keyboard
+from bot.keyboards import phone_keyboard
 from bot.services.payment import send_subscription_offers
 from bot.poll_sessions import remember_poll
-from bot.states import TakingTest
+from bot.states import RegistrationState, TakingTest
 from bot.texts import get_text
 from bot.uz_cyrillic import localize_quiz_content
 from core.constants import API_ROUND_COMPLETE
@@ -74,6 +81,21 @@ class QuizMessenger:
         exc: Exception,
         is_premium: bool = False,
     ) -> bool:
+        if isinstance(exc, PhoneRequiredError):
+            progress = exc.payload.get("progress", {}) if isinstance(exc.payload, dict) else {}
+            remaining = max(int(progress.get("free_limit", 10)) - 3, 0)
+            await state.set_state(RegistrationState.waiting_for_phone)
+            await state.update_data(
+                language=language,
+                telegram_id=chat_id,
+                awaiting_phone_for_quiz=True,
+            )
+            await bot.send_message(
+                chat_id,
+                get_text(language, "phone_after_three", remaining=remaining),
+                reply_markup=phone_keyboard(language),
+            )
+            return False
         if isinstance(exc, PaymentRequiredError):
             free_limit = 10
             if isinstance(exc.payload, dict):
@@ -365,6 +387,58 @@ class QuizMessenger:
 
         is_premium = bool(result.get("progress", {}).get("is_premium"))
         keyboard = quiz_reply_keyboard(language, is_premium=is_premium)
+
+        progress = result.get("progress") or {}
+        if (
+            not is_premium
+            and progress.get("needs_subscription")
+            and (result.get("result_summary") or {}).get("total_count")
+        ):
+            summary = result["result_summary"]
+            await state.clear()
+            await bot.send_message(
+                chat_id,
+                get_text(
+                    language,
+                    "quiz_final_result",
+                    correct=summary["correct_count"],
+                    total=summary["total_count"],
+                ),
+                reply_markup=keyboard,
+            )
+            if summary["better_than_percent"] is None:
+                percentile_text = get_text(language, "quiz_percentile_unavailable")
+            else:
+                percentile_text = get_text(
+                    language,
+                    "quiz_percentile",
+                    percent=summary["better_than_percent"],
+                    users=summary["comparison_count"],
+                )
+            await bot.send_message(chat_id, percentile_text)
+            remaining = max(
+                int(progress.get("total_questions", 0))
+                - int(progress.get("free_limit", 0)),
+                0,
+            )
+            await bot.send_message(
+                chat_id,
+                get_text(language, "quiz_more_questions", count=remaining),
+            )
+            prompt = await bot.send_message(
+                chat_id,
+                get_text(language, "quiz_subscription_required", free_limit=progress.get("free_limit", 10)),
+                reply_markup=keyboard,
+            )
+            await send_subscription_offers(
+                bot=bot,
+                chat_id=chat_id,
+                language=language,
+                api_client=self.api,
+                telegram_id=telegram_id,
+                prompt_message_id=prompt.message_id,
+            )
+            return False
 
         if result.get("is_round_complete"):
             await state.clear()

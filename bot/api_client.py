@@ -34,6 +34,10 @@ class PaymentRequiredError(ApiClientError):
     pass
 
 
+class PhoneRequiredError(ApiClientError):
+    pass
+
+
 class BlockedUserError(ApiClientError):
     pass
 
@@ -140,6 +144,8 @@ class BackendApiClient:
             raise ApiClientError(f"Bot API authentication failed: {message}", **kwargs)
         if status == 402:
             raise PaymentRequiredError(message, **kwargs)
+        if status == 428 and isinstance(payload, dict) and payload.get("code") == "phone_required":
+            raise PhoneRequiredError(message, **kwargs)
         if status == 403:
             raise BlockedUserError(message, **kwargs)
         if status == 404:
@@ -162,6 +168,7 @@ class BackendApiClient:
         language="uz",
         phone_number="",
         referred_by=None,
+        source="",
     ):
         payload = {
             "telegram_id": telegram_id,
@@ -169,6 +176,7 @@ class BackendApiClient:
             "username": username or "",
             "language": language,
             "phone_number": phone_number,
+            "source": source,
         }
         if referred_by:
             payload["referred_by"] = referred_by

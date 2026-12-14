@@ -29,7 +29,9 @@ TEXTS = {
     "uz": {
         "choose_language": "🌐 Tilni tanlang",
         "choose_language_button_hint": "🌐 Quyidagi tugmalardan tilni tanlang",
-        "phone_prompt": "📱 Iltimos, telefon raqamingizni yuboring",
+        "phone_prompt": "📱 Telefon raqamingizni yuboring yoki keyinroq qoldiring (ixtiyoriy)",
+        "phone_after_three": "📱 Natijalaringizni saqlab qolish va qolgan {remaining} ta bepul savolni olish uchun raqamingizni yuboring 👇",
+        "skip_phone": "⏭ Keyinroq",
         "phone_invalid": "📱 Iltimos, telefon raqamingizni pastdagi tugma orqali yuboring.",
         "registration_success": "✅ Rahmat, siz muvaffaqiyatli ro'yxatdan o'tdingiz.",
         "home_menu": "📿 Siz bosh menyudasiz.\nIltimos, kerakli bo'limni tanlang ⬇️",
@@ -98,6 +100,10 @@ TEXTS = {
             "🔒 Bepul {free_limit} ta savoldan keyin davom etish uchun obuna kerak.\n"
             "Quyida tariflarni ko'ring va mosini tanlang."
         ),
+        "quiz_final_result": "🎉 {total} ta savoldan {correct} tasini to'g'ri topdingiz!",
+        "quiz_percentile": "10-savolni tugatgan {users} foydalanuvchi orasida {percent}% dan yaxshiroq natija ko'rsatdingiz.",
+        "quiz_percentile_unavailable": "📊 Boshqa foydalanuvchilar bilan solishtirish uchun hali yetarli yakunlangan natija yo'q.",
+        "quiz_more_questions": "📚 Premiumda sizni yana {count} ta savol kutmoqda: namoz, ro'za, haj, Sirat va boshqa mavzular.",
         "subscribe_catalog_header": (
             "⭐ Deenify Premium\n\n"
             "✅ Cheksiz testlar\n"
@@ -197,7 +203,9 @@ TEXTS = {
     "uz_cy": {
         "choose_language": "🌐 Тилни танланг",
         "choose_language_button_hint": "🌐 Қуйидаги тугмалардан тилни танланг",
-        "phone_prompt": "📱 Илтимос, телефон рақамингизни юборинг",
+        "phone_prompt": "📱 Телефон рақамингизни юборинг ёки кейинроқ қолдиринг (ихтиёрий)",
+        "phone_after_three": "📱 Натижаларни сақлаш ва қолган {remaining} та бепул саволни олиш учун рақамингизни юборинг 👇",
+        "skip_phone": "⏭ Кейинроқ",
         "phone_invalid": "📱 Илтимос, телефон рақамингизни пастдаги тугма орқали юборинг.",
         "registration_success": "✅ Рахмат, сиз муваффақиятли рўйхатдан ўтдингиз.",
         "home_menu": "📿 Сиз бош менюдасиз.\nИлтимос, керакли бўлимни танланг ⬇️",
@@ -265,6 +273,10 @@ TEXTS = {
             "🔒 Бепул {free_limit} та саволдан кейин давом этиш учун обуна керак.\n"
             "Қуйида тарифни танланг ва тўловни амалга оширинг."
         ),
+        "quiz_final_result": "🎉 {total} та саволдан {correct} тасини тўғри топдингиз!",
+        "quiz_percentile": "10-саволни тугатган {users} фойдаланувчи орасида {percent}% дан яхшироқ натижа кўрсатдингиз.",
+        "quiz_percentile_unavailable": "📊 Бошқа фойдаланувчилар билан солиштириш учун ҳали етарли якунланган натижа йўқ.",
+        "quiz_more_questions": "📚 Premiumда сизга яна {count} та савол очилади: намоз, рўза, ҳаж, Сирот ва бошқа мавзулар.",
         "subscribe_catalog_header": (
             "⭐ Deenify Premium\n\n"
             "✅ Чексиз тестлар\n"
@@ -364,7 +376,9 @@ TEXTS = {
     "ru": {
         "choose_language": "🌐 Tilni tanlang / Выберите язык",
         "choose_language_button_hint": "🌐 Tilni tugma orqali tanlang / Выберите язык кнопкой",
-        "phone_prompt": "📱 Пожалуйста, отправьте ваш номер телефона",
+        "phone_prompt": "📱 Отправьте номер телефона или пропустите этот шаг (необязательно)",
+        "phone_after_three": "📱 Отправьте номер, чтобы сохранить результат и получить ещё {remaining} бесплатных вопросов 👇",
+        "skip_phone": "⏭ Позже",
         "phone_invalid": "📱 Пожалуйста, отправьте номер телефона кнопкой ниже.",
         "registration_success": "✅ Спасибо, вы успешно зарегистрированы.",
         "home_menu": "📿 Вы в главном меню.\nПожалуйста, выберите нужный раздел ⬇️",
@@ -433,6 +447,10 @@ TEXTS = {
             "🔒 После {free_limit} бесплатных вопросов нужна подписка.\n"
             "Выберите тариф ниже и оплатите."
         ),
+        "quiz_final_result": "🎉 Вы правильно ответили на {correct} из {total} вопросов!",
+        "quiz_percentile": "Ваш результат лучше, чем у {percent}% из {users} пользователей, завершивших 10 вопросов.",
+        "quiz_percentile_unavailable": "📊 Пока недостаточно завершённых результатов для сравнения.",
+        "quiz_more_questions": "📚 В Premium вас ждут ещё {count} вопросов: намаз, пост, хадж, Сират и другие темы.",
         "subscribe_catalog_header": (
             "⭐ Deenify Premium\n\n"
             "✅ Безлимитные тесты\n"

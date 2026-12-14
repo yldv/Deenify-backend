@@ -9,8 +9,9 @@ from bot.api_client import ApiClientError, NotFoundError
 from bot.context import preserve_language
 from bot.handlers.common import require_registered_user, resolve_is_premium, show_home_menu, user_full_name
 from bot.handlers.settings import show_settings_menu
-from bot.keyboards import home_keyboard, language_keyboard, phone_keyboard
-from bot.states import ChoosingLanguage, RegistrationState
+from bot.services.quiz import QuizMessenger
+from bot.keyboards import home_keyboard, language_keyboard
+from bot.states import ChoosingLanguage
 from bot.texts import (
     LANGUAGE_BUTTON_TEXTS,
     LANGUAGE_BUTTON_TO_CODE_UI,
@@ -36,6 +37,13 @@ def _parse_referrer_id(command: CommandObject | None, telegram_id: int):
     return referrer_id if referrer_id != telegram_id else None
 
 
+def _parse_source(command: CommandObject | None):
+    if not command or not command.args:
+        return ""
+    source = command.args.strip().lower()
+    return source if source in {"yt", "ig", "tt"} else ""
+
+
 @router.message(CommandStart())
 async def start_command(
     message: Message,
@@ -44,6 +52,7 @@ async def start_command(
     command: CommandObject | None = None,
 ):
     referrer_id = _parse_referrer_id(command, message.from_user.id)
+    source = _parse_source(command)
     try:
         user = await api_client.get_user(telegram_id=message.from_user.id)
     except NotFoundError:
@@ -54,7 +63,7 @@ async def start_command(
 
     if user and user.get("is_registered"):
         language = normalize_language(user.get("language", "uz"))
-        if referrer_id:
+        if referrer_id or source:
             # Attach the inviter even for an already-registered user (the backend
             # only links them if they have no inviter yet and have not paid).
             try:
@@ -64,6 +73,7 @@ async def start_command(
                     username=message.from_user.username or "",
                     language=language,
                     referred_by=referrer_id,
+                    source=source,
                 )
             except ApiClientError:
                 logger.warning("Failed to attach referrer for registered user")
@@ -73,22 +83,51 @@ async def start_command(
 
     if user:
         language = normalize_language(user.get("language", "uz"))
-        await state.set_state(RegistrationState.waiting_for_phone)
+        if referrer_id or source:
+            try:
+                await api_client.get_or_create_user(
+                    telegram_id=message.from_user.id,
+                    full_name=user_full_name(message),
+                    username=message.from_user.username or "",
+                    language=language,
+                    referred_by=referrer_id,
+                    source=source,
+                )
+            except ApiClientError:
+                logger.warning("Failed to attach start attribution for phone-less user")
+        await state.clear()
         await state.update_data(language=language)
-        if referrer_id:
-            await state.update_data(referrer_id=referrer_id)
-        await message.answer(
-            get_text(language, "phone_prompt"),
-            reply_markup=phone_keyboard(language),
+        await QuizMessenger(api_client).load_next(
+            bot=message.bot,
+            chat_id=message.chat.id,
+            state=state,
+            telegram_id=message.from_user.id,
+            language=language,
+            restart_if_complete=True,
         )
         return
 
-    await state.set_state(ChoosingLanguage.language)
-    if referrer_id:
-        await state.update_data(referrer_id=referrer_id)
-    await message.answer(
-        get_text("uz", "choose_language"),
-        reply_markup=language_keyboard(),
+    try:
+        await api_client.get_or_create_user(
+            telegram_id=message.from_user.id,
+            full_name=user_full_name(message),
+            username=message.from_user.username or "",
+            language="uz",
+            referred_by=referrer_id,
+            source=source,
+        )
+    except ApiClientError:
+        await message.answer(get_text("uz", "error"))
+        return
+    await state.clear()
+    await state.update_data(language="uz")
+    await QuizMessenger(api_client).load_next(
+        bot=message.bot,
+        chat_id=message.chat.id,
+        state=state,
+        telegram_id=message.from_user.id,
+        language="uz",
+        restart_if_complete=True,
     )
 
 
@@ -125,12 +164,17 @@ async def language_selected(message: Message, state: FSMContext, api_client):
                 username=message.from_user.username or "",
                 language=language,
                 referred_by=data.get("referrer_id"),
+                source=data.get("source", ""),
             )
-            await state.update_data(language=language, referrer_id=None, return_to=None)
-            await state.set_state(RegistrationState.waiting_for_phone)
-            await message.answer(
-                get_text(language, "phone_prompt"),
-                reply_markup=phone_keyboard(language),
+            await state.clear()
+            await state.update_data(language=language)
+            await QuizMessenger(api_client).load_next(
+                bot=message.bot,
+                chat_id=message.chat.id,
+                state=state,
+                telegram_id=telegram_id,
+                language=language,
+                restart_if_complete=True,
             )
     except ApiClientError as exc:
         logger.exception(

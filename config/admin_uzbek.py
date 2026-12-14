@@ -96,6 +96,8 @@ FIELD_VERBOSE = {
     "provider_payload": "Provayder ma'lumotlari",
     "performed_at": "Bajarilgan vaqt",
     "success_notified": "Muvaffaqiyat xabari yuborilgan",
+    "payment_reminder_eligible": "To'lov eslatmasiga kiritilgan",
+    "payment_reminder_sent_at": "To'lov eslatmasi yuborilgan vaqt",
     "source": "Manba",
     "referred_by": "Kim taklif qilgan",
     "referral_rewarded": "Referral mukofoti berilgan",

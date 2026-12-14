@@ -4,7 +4,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.response import Response
 
-from tests.exceptions import PaymentRequired, QuizCompleted
+from tests.exceptions import PaymentRequired, PhoneRequired, QuizCompleted
 from tests.quiz_services import (
     get_next_question,
     get_quiz_progress,
@@ -69,7 +69,7 @@ class QuizNextQuestionView(QuizAPIView):
 
         try:
             question = get_next_question(user)
-        except (PaymentRequired, QuizCompleted, PermissionDenied) as exc:
+        except (PaymentRequired, PhoneRequired, QuizCompleted, PermissionDenied) as exc:
             return self.handle_quiz_errors(user, exc)
 
         def build_payload():
@@ -107,7 +107,7 @@ class QuizAnswerView(QuizAPIView):
                 test_id=serializer.validated_data["test_id"],
                 answer_id=serializer.validated_data["answer_id"],
             )
-        except (PaymentRequired, PermissionDenied, ValidationError, LookupError) as exc:
+        except (PaymentRequired, PhoneRequired, PermissionDenied, ValidationError, LookupError) as exc:
             return self.handle_quiz_errors(user, exc)
 
         return Response(

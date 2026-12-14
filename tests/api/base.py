@@ -12,7 +12,7 @@ from core.api import (
 )
 from core.constants import API_PAYMENT_REQUIRED, API_ROUND_COMPLETE
 
-from tests.exceptions import PaymentRequired, QuizCompleted
+from tests.exceptions import PaymentRequired, PhoneRequired, QuizCompleted
 from tests.quiz_services import get_quiz_progress
 
 
@@ -52,6 +52,15 @@ class QuizAPIView(TelegramUserMixin, BotProtectedAPIView):
     def handle_quiz_errors(self, user, exc):
         if isinstance(exc, PaymentRequired):
             return self.payment_required_response(user, exc)
+        if isinstance(exc, PhoneRequired):
+            return Response(
+                {
+                    "detail": str(exc),
+                    "code": "phone_required",
+                    "progress": get_quiz_progress(user),
+                },
+                status=status.HTTP_428_PRECONDITION_REQUIRED,
+            )
         if isinstance(exc, QuizCompleted):
             return self.round_complete_response(user)
         if isinstance(exc, PermissionDenied):
