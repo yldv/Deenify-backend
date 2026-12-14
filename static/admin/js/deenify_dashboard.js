@@ -103,5 +103,30 @@
         },
       });
     }
+
+    if (data.sources) {
+      makeChart("chartSources", {
+        type: "bar",
+        data: {
+          labels: data.sources.labels,
+          datasets: [{
+            label: data.sources.label,
+            data: data.sources.data,
+            backgroundColor: ["#e74c3c", "#9b59b6", "#2ecc71", "#95a5a6"],
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } },
+            y: { grid: { display: false } },
+          },
+        },
+      });
+    }
   });
 })();

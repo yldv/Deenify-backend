@@ -53,6 +53,12 @@ def get_chart_data() -> dict:
             order_labels.append(label)
             order_counts.append(count)
 
+    source_counts = dict(
+        TelegramUser.objects.values("source")
+        .annotate(total=Count("id"))
+        .values_list("source", "total")
+    )
+
     active = Test.objects.filter(is_active=True)
     return {
         "answers": {
@@ -78,6 +84,16 @@ def get_chart_data() -> dict:
             "labels": order_labels or ["Ma'lumot yo'q"],
             "data": order_counts or [0],
             "label": "Buyurtmalar holati",
+        },
+        "sources": {
+            "labels": ["YouTube (yt)", "Instagram (ig)", "TikTok (tt)", "Manbasiz"],
+            "data": [
+                source_counts.get("yt", 0),
+                source_counts.get("ig", 0),
+                source_counts.get("tt", 0),
+                source_counts.get("", 0),
+            ],
+            "label": "Foydalanuvchilar",
         },
     }
 
