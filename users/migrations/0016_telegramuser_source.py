@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
             name="source",
             field=models.CharField(
                 blank=True,
-                help_text="Telegram /start source: yt, ig, or tt.",
+                help_text="Telegram /start source: yt, ig, or fb.",
                 max_length=10,
                 verbose_name="registration source",
             ),

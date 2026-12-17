@@ -14,7 +14,7 @@ class TelegramUserUpsertSerializer(serializers.Serializer):
     username = serializers.CharField(required=False, allow_blank=True, max_length=255)
     language = serializers.ChoiceField(choices=TelegramUser.Language.choices, default="uz")
     phone_number = serializers.CharField(required=False, allow_blank=True, max_length=50)
-    source = serializers.ChoiceField(choices=("yt", "ig", "tt"), required=False, allow_blank=True)
+    source = serializers.ChoiceField(choices=("yt", "ig", "fb"), required=False, allow_blank=True)
     referred_by = serializers.IntegerField(required=False, allow_null=True)
 
 

@@ -41,7 +41,7 @@ def _parse_source(command: CommandObject | None):
     if not command or not command.args:
         return ""
     source = command.args.strip().lower()
-    return source if source in {"yt", "ig", "tt"} else ""
+    return source if source in {"yt", "ig", "fb"} else ""
 
 
 @router.message(CommandStart())

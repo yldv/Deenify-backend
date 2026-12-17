@@ -39,7 +39,7 @@ class TelegramUser(TimeStampedModel):
     phone_number = models.CharField(_("phone number"), max_length=50, blank=True)
     source = models.CharField(
         _("registration source"), max_length=10, blank=True,
-        help_text=_("Telegram /start source: yt, ig, or tt."),
+        help_text=_("Telegram /start source: yt, ig, or fb."),
     )
     is_blocked = models.BooleanField(_("is blocked"), default=False)
     bot_is_active = models.BooleanField(

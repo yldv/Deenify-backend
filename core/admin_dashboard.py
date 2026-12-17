@@ -86,11 +86,11 @@ def get_chart_data() -> dict:
             "label": "Buyurtmalar holati",
         },
         "sources": {
-            "labels": ["YouTube (yt)", "Instagram (ig)", "TikTok (tt)", "Manbasiz"],
+            "labels": ["YouTube (yt)", "Instagram (ig)", "Facebook (fb)", "Manbasiz"],
             "data": [
                 source_counts.get("yt", 0),
                 source_counts.get("ig", 0),
-                source_counts.get("tt", 0),
+                source_counts.get("fb", 0),
                 source_counts.get("", 0),
             ],
             "label": "Foydalanuvchilar",

@@ -59,7 +59,7 @@ def upsert_telegram_user(
     }
     if phone_number:
         defaults["phone_number"] = phone_number
-    source = source if source in {"yt", "ig", "tt"} else ""
+    source = source if source in {"yt", "ig", "fb"} else ""
     if source:
         defaults["source"] = source
     defaults["bot_is_active"] = True
