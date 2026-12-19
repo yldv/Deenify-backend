@@ -389,6 +389,15 @@ class QuizMessenger:
         keyboard = quiz_reply_keyboard(language, is_premium=is_premium)
 
         progress = result.get("progress") or {}
+        if progress.get("phone_prompt_needed"):
+            await state.set_state(RegistrationState.waiting_for_phone)
+            await state.update_data(language=language, awaiting_phone_for_quiz=True)
+            await bot.send_message(
+                chat_id,
+                get_text(language, "phone_after_three", remaining=max(int(progress.get("free_limit", 10)) - 3, 0)),
+                reply_markup=phone_keyboard(language),
+            )
+            return False
         if (
             not is_premium
             and progress.get("needs_subscription")
@@ -396,38 +405,31 @@ class QuizMessenger:
         ):
             summary = result["result_summary"]
             await state.clear()
-            await bot.send_message(
-                chat_id,
+            messages = [
                 get_text(
                     language,
                     "quiz_final_result",
                     correct=summary["correct_count"],
                     total=summary["total_count"],
-                ),
-                reply_markup=keyboard,
-            )
-            if summary["better_than_percent"] is None:
-                percentile_text = get_text(language, "quiz_percentile_unavailable")
-            else:
-                percentile_text = get_text(
+                )
+            ]
+            if summary["better_than_percent"] is not None:
+                messages.append(get_text(
                     language,
                     "quiz_percentile",
                     percent=summary["better_than_percent"],
                     users=summary["comparison_count"],
-                )
-            await bot.send_message(chat_id, percentile_text)
+                ))
             remaining = max(
                 int(progress.get("total_questions", 0))
                 - int(progress.get("free_limit", 0)),
                 0,
             )
-            await bot.send_message(
-                chat_id,
-                get_text(language, "quiz_more_questions", count=remaining),
-            )
+            messages.append(get_text(language, "quiz_more_questions", count=remaining))
+            messages.append(get_text(language, "quiz_subscription_required", free_limit=progress.get("free_limit", 10)))
             prompt = await bot.send_message(
                 chat_id,
-                get_text(language, "quiz_subscription_required", free_limit=progress.get("free_limit", 10)),
+                "\n\n".join(messages),
                 reply_markup=keyboard,
             )
             await send_subscription_offers(

@@ -9,10 +9,10 @@ from bot.api_client import ApiClientError, NotFoundError
 from bot.context import get_language, preserve_language
 from bot.handlers.common import require_registered_user, resolve_is_premium, show_home_menu
 from bot.handlers.feedback import start_feedback_survey
-from bot.keyboards import home_keyboard, language_keyboard, settings_keyboard
+from bot.keyboards import home_keyboard, language_keyboard, phone_keyboard, settings_keyboard
 from bot.services.payment import send_subscription_offers
 from bot.services.subscription import build_subscription_summary
-from bot.states import ChoosingLanguage, SettingsState
+from bot.states import ChoosingLanguage, RegistrationState, SettingsState
 from bot.texts import all_button_texts, get_text
 
 router = Router()
@@ -37,6 +37,14 @@ async def open_settings(message: Message, state: FSMContext, api_client):
     _, language = registered
     is_premium = await resolve_is_premium(api_client, message.from_user.id)
     await show_settings_menu(message, state, language, is_premium=is_premium)
+
+
+@router.message(StateFilter(None, SettingsState.menu), F.text.in_(all_button_texts("settings_phone")))
+async def settings_phone(message: Message, state: FSMContext):
+    language = await get_language(state)
+    await state.set_state(RegistrationState.waiting_for_phone)
+    await state.update_data(language=language, return_to="settings", awaiting_phone_for_quiz=False)
+    await message.answer(get_text(language, "phone_prompt"), reply_markup=phone_keyboard(language))
 
 
 @router.message(F.text.in_(all_button_texts("buy_premium_button")))

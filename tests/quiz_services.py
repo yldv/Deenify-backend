@@ -4,7 +4,7 @@ from django.db import transaction
 from django.db.models import Count, F, Prefetch, Q, Window
 from django.db.models.functions import RowNumber
 
-from .exceptions import PaymentRequired, PhoneRequired, QuizCompleted
+from .exceptions import PaymentRequired, QuizCompleted
 from .models import Answer, Test, TestCategory, UserAnsweredTest
 from .services.quiz_content import is_test_poll_ready
 
@@ -58,6 +58,7 @@ def get_quiz_progress(user):
         "free_limit": free_limit,
         "needs_subscription": _needs_subscription(user, answered_count, free_limit),
         "is_premium": user.has_active_premium(),
+        "phone_prompt_needed": not user.phone_number and user.free_tests_taken == 3 and not user.has_active_premium(),
     }
 
 
@@ -103,9 +104,6 @@ def get_next_question(user):
     if progress["is_round_complete"]:
         raise QuizCompleted()
 
-    if not user.phone_number and user.free_tests_taken >= 3:
-        raise PhoneRequired("Share your phone number to continue after 3 questions.")
-
     if progress["needs_subscription"] or _free_tier_exhausted(user):
         raise PaymentRequired("Subscription is required to continue.")
 
@@ -135,9 +133,6 @@ def submit_quiz_answer(*, user, test_id, answer_id):
     user = type(user).objects.select_for_update().get(pk=user.pk)
     if user.is_blocked:
         raise PermissionDenied("User is blocked.")
-    if not user.phone_number and user.free_tests_taken >= 3:
-        raise PhoneRequired("Share your phone number to continue after 3 questions.")
-
     answered_ids = get_answered_test_ids(user)
     if test_id in answered_ids:
         raise ValidationError("This question is already completed.")
@@ -200,10 +195,10 @@ def get_first_round_result_summary(user, question_count):
         .exclude(user_id=user.pk)
     )
     comparison_count = cohort.count()
-    better_than_count = cohort.filter(correct_count__lt=correct_count).count()
-    better_than_percent = (
-        round(better_than_count * 100 / comparison_count) if comparison_count else None
-    )
+    better_than_percent = None
+    if comparison_count >= 30:
+        better_than_count = cohort.filter(correct_count__lt=correct_count).count()
+        better_than_percent = round(better_than_count * 100 / comparison_count)
     return {
         "correct_count": correct_count,
         "total_count": question_count,

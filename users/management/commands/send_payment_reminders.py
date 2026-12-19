@@ -62,6 +62,11 @@ class Command(BaseCommand):
             attempted += 1
             if send_click_payment_reminder(order):
                 delivered += 1
+            else:
+                # A failed Telegram delivery must remain eligible for the next run.
+                ClickOrder.objects.filter(
+                    pk=order.pk, payment_reminder_sent_at=order.payment_reminder_sent_at
+                ).update(payment_reminder_sent_at=None, updated_at=timezone.now())
 
         self.stdout.write(
             self.style.SUCCESS(

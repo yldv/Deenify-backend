@@ -80,6 +80,7 @@ def settings_keyboard(language: str, is_premium: bool = False):
     return ReplyKeyboardMarkup(
         keyboard=[
             first_row,
+            [KeyboardButton(text=get_text(language, "settings_phone"))],
             [
                 KeyboardButton(text=get_text(language, "help")),
                 KeyboardButton(text=get_text(language, "change_language")),

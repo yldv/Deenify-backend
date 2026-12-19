@@ -11,6 +11,7 @@ class RegistrationState(StatesGroup):
 
 class SettingsState(StatesGroup):
     menu = State()
+    waiting_for_phone = State()
 
 
 class HelpState(StatesGroup):

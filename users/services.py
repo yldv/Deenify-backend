@@ -818,15 +818,8 @@ def get_admin_statistics():
         "active_bot_users": TelegramUser.objects.filter(bot_is_active=True).count(),
         "inactive_bot_users": TelegramUser.objects.filter(bot_is_active=False).count(),
         "premium_users": TelegramUser.objects.filter(
-            premium_subscriptions__is_active=True,
-            premium_subscriptions__starts_at__lte=now,
-        )
-        .filter(
-            Q(premium_subscriptions__expires_at__isnull=True)
-            | Q(premium_subscriptions__expires_at__gt=now)
-        )
-        .distinct()
-        .count(),
+            pk__in=UserPremiumSubscription.current_queryset().values("user_id")
+        ).count(),
         "blocked_users": TelegramUser.objects.filter(is_blocked=True).count(),
         "total_orders": ClickOrder.objects.count(),
         "paid_orders": paid_orders.count(),
